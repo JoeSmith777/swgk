@@ -701,14 +701,14 @@ checkButton.addEventListener("click", () => {
       html += `
         <div class="evaluation-item overestimated">
           🟧 Platz ${rank}: Du hast den Posten <strong>${placed.name}</strong> unterschätzt. Er beträgt
-          (${formatNumber(placed.value)} Mrd. €). Richtig wäre an dieser Stelle <strong>${correct.name}</strong>
+          ${formatNumber(placed.value)} Mrd. €. Richtig wäre an dieser Stelle <strong>${correct.name}</strong>
           (${formatNumber(correct.value)} Mrd. €).
         </div>`;
     } else {
       html += `
         <div class="evaluation-item underestimated">
           🟦 Platz ${rank}: Du hast den Posten <strong>${placed.name}</strong> überschätzt. Er beträgt nur 
-          (${formatNumber(placed.value)} Mrd. €). Richtig wäre an dieser Stelle <strong>${correct.name}</strong>
+          ${formatNumber(placed.value)} Mrd. €. Richtig wäre an dieser Stelle <strong>${correct.name}</strong>
           (${formatNumber(correct.value)} Mrd. €).
         </div>`;
     }
