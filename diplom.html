@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Der große Diplomaten-Weihnachtstest – SoWi GK Q2</title>
+<style>
+  :root{--rot:#b3202a;--gruen:#1f6b3a;--gold:#f2c14e;--dunkel:#0d1b2a;--hell:#fdf8ef;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:radial-gradient(circle at top,#1b3a5c,var(--dunkel));color:var(--hell);min-height:100vh;overflow-x:hidden}
+  #schnee{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:20px}
+  h1{text-align:center;font-size:2.4rem;margin:.3em 0;color:var(--gold);text-shadow:0 0 12px rgba(242,193,78,.6)}
+  h2{color:var(--gold);margin-top:0}
+  .karte{background:rgba(255,255,255,.08);border:2px solid rgba(242,193,78,.4);border-radius:18px;padding:24px;margin:16px 0;backdrop-filter:blur(4px)}
+  label{display:block;margin:10px 0 4px;font-weight:600}
+  input,select{font-size:1.05rem;padding:8px 10px;border-radius:8px;border:none;width:100%;max-width:420px}
+  .reihe{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  button{font-size:1.1rem;padding:12px 22px;border:none;border-radius:12px;cursor:pointer;font-weight:700;transition:transform .1s,filter .2s}
+  button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+  .btn-rot{background:var(--rot);color:#fff}
+  .btn-gruen{background:var(--gruen);color:#fff}
+  .btn-gold{background:var(--gold);color:#3a2a00}
+  .btn-grau{background:#556;color:#fff}
+  .versteckt{display:none!important}
+  #kopf{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  .badge{background:var(--rot);padding:6px 14px;border-radius:20px;font-weight:700}
+  .badge.gold{background:var(--gold);color:#3a2a00;animation:puls 1s infinite}
+  @keyframes puls{50%{transform:scale(1.08)}}
+  #frageThema{font-size:1rem;color:var(--gold);text-transform:uppercase;letter-spacing:2px}
+  #frageText{font-size:1.7rem;margin:10px 0 20px;line-height:1.3}
+  .antworten{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .antwort{background:rgba(255,255,255,.12);border:2px solid transparent;border-radius:14px;padding:16px;font-size:1.15rem;line-height:1.35;display:flex;gap:12px;text-align:left}
+  .antwort b{background:var(--gold);color:#3a2a00;border-radius:50%;min-width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+  .antwort.richtig{background:rgba(31,107,58,.85);border-color:#7fe0a0;box-shadow:0 0 18px #7fe0a0}
+  .antwort.falsch{opacity:.35}
+  #erklaerung{margin-top:18px;padding:14px;border-left:5px solid var(--gold);background:rgba(0,0,0,.25);border-radius:8px;font-size:1.05rem}
+  #timer{font-size:2rem;font-weight:800;min-width:80px;text-align:center}
+  #timer.knapp{color:#ff6b6b;animation:puls .5s infinite}
+  .teams{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .team{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 16px;cursor:pointer;user-select:none;font-size:1.05rem}
+  .team.aktiv{background:var(--gruen);border-color:#7fe0a0}
+  .punkte{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .punkt{background:rgba(0,0,0,.3);border-radius:12px;padding:8px 14px;text-align:center;min-width:110px}
+  .punkt span{display:block;font-size:1.6rem;font-weight:800;color:var(--gold)}
+  .podest{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:30px 0}
+  .stufe{background:var(--rot);border-radius:12px 12px 0 0;width:180px;text-align:center;padding:12px;font-weight:700}
+  .stufe .n{font-size:1.3rem}.stufe .p{font-size:2rem;color:var(--gold)}
+  table{width:100%;border-collapse:collapse;font-size:1.1rem}
+  td,th{padding:8px;border-bottom:1px solid rgba(255,255,255,.2);text-align:left}
+  .fortschritt{height:8px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;margin-top:8px}
+  .fortschritt div{height:100%;background:linear-gradient(90deg,var(--rot),var(--gold));transition:width .4s}
+  @media(max-width:750px){.antworten{grid-template-columns:1fr}#frageText{font-size:1.3rem}}
+  #navleiste{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:rgba(13,27,42,.92);border-bottom:2px solid var(--gold);padding:10px 14px;margin:-20px -20px 16px;backdrop-filter:blur(6px)}
+  #navleiste .gruppe{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  #navleiste button{font-size:.95rem;padding:8px 14px;border-radius:10px}
+  #navleiste select{font-size:.95rem;padding:7px;max-width:260px;width:auto}
+  #navleiste button:disabled{opacity:.35;cursor:not-allowed;transform:none}
+</style>
+</head>
+<body>
+<canvas id="schnee"></canvas>
+<div class="wrap">
+
+  <!-- START -->
+  <section id="start">
+    <h1>🎄 Der große GK2-Diplomaten-Weihnachtstest 🎅</h1>
+    <p style="text-align:center;font-size:1.2rem">Original-Fragen aus dem Auswahlverfahren des Auswärtigen Amts 2023 – habt ihr das Zeug zur Diplomatin / zum Diplomaten?</p>
+    <div class="karte">
+      <h2>⚙️ Spiel einrichten</h2>
+      <label>Teams (ein Name pro Zeile)</label>
+      <textarea id="teamEingabe" rows="5" style="width:100%;max-width:420px;font-size:1.05rem;padding:8px;border-radius:8px">Team Rentier
+Team Lebkuchen
+Team Schneemann
+Team Glühwein (alkoholfrei)</textarea>
+      <label>Runde</label>
+      <select id="runde">
+        <option value="beide">🎁 Alles gemischt (Geschichte + PoWi)</option>
+        <option value="gesch">📜 Nur Geschichte (25 Fragen)</option>
+        <option value="vwl">💶 Nur Politik & Wirtschaft (25 Fragen)</option>
+      </select>
+      <label>Anzahl Fragen</label>
+      <select id="anzahl">
+        <option value="10">10 Fragen (ca. 20 Min.)</option>
+        <option value="15" selected>15 Fragen (ca. 30 Min.)</option>
+        <option value="20">20 Fragen (ca. 40 Min.)</option>
+        <option value="999">Alle Fragen der Runde</option>
+      </select>
+      <label>Timer pro Frage</label>
+      <select id="zeit">
+        <option value="0">Kein Timer</option>
+        <option value="30">30 Sekunden</option>
+        <option value="45" selected>45 Sekunden</option>
+        <option value="60">60 Sekunden</option>
+        <option value="90">90 Sekunden</option>
+      </select>
+      <label class="reihe" style="font-weight:400"><input type="checkbox" id="mischen" checked style="width:auto"> Fragen zufällig mischen</label>
+      <p style="opacity:.8">🔔 Jede 5. Frage ist eine <b>Goldene Glocke</b> und zählt doppelt.</p>
+      <button class="btn-rot" onclick="spielStarten()">🎅 Los geht's!</button>
+    </div>
+  </section>
+
+  <!-- SPIEL -->
+  <section id="spiel" class="versteckt">
+      <nav id="navleiste">
+      <div class="gruppe">
+        <button class="btn-grau" id="navZurueck" onclick="geheZu(idx-1)" title="Vorherige Frage (←)">◀ Zurück</button>
+        <select id="navAuswahl" onchange="geheZu(parseInt(this.value))" title="Zu Frage springen"></select>
+        <button class="btn-grau" id="navWeiter" onclick="navVor()" title="Nächste Frage (→)">Weiter ▶</button>
+      </div>
+      <div class="gruppe">
+        <button class="btn-gold" id="navPause" onclick="togglePause()" title="Timer pausieren (P)">⏸ Pause</button>
+        <button class="btn-grau" onclick="vollbild()" title="Vollbild (F)">⛶ Vollbild</button>
+        <button class="btn-gruen" onclick="if(confirm('Spiel jetzt beenden und zur Siegerehrung?')) ende()">🏁 Beenden</button>
+        <button class="btn-rot" onclick="if(confirm('Wirklich neu starten? Alle Punkte gehen verloren.')) location.reload()">🔄 Neustart</button>
+      </div>
+    </nav>
+
+    <div id="kopf">
+      <span class="badge" id="fragenZaehler">Frage 1</span>
+      <span class="badge versteckt" id="glocke">🔔 GOLDENE GLOCKE – doppelte Punkte!</span>
+      <span id="timer"></span>
+    </div>
+    <div class="fortschritt"><div id="balken" style="width:0"></div></div>
+
+    <div class="karte">
+      <div id="frageThema"></div>
+      <div id="frageText"></div>
+      <div class="antworten" id="antworten"></div>
+      <div id="erklaerung" class="versteckt"></div>
+    </div>
+
+    <div class="karte" id="vergabe" class="versteckt">
+      <div id="vorAufloesung">
+        <button class="btn-gold" onclick="aufloesen()">✨ Auflösen</button>
+      </div>
+      <div id="nachAufloesung" class="versteckt">
+        <b>Welche Teams lagen richtig? (anklicken)</b>
+        <div class="teams" id="teamAuswahl"></div>
+        <div class="reihe" style="margin-top:14px">
+          <button class="btn-gruen" onclick="weiter()">🎁 Punkte vergeben & weiter</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="karte">
+      <h2 style="margin-bottom:10px">⭐ Punktestand</h2>
+      <div class="punkte" id="punktestand"></div>
+    </div>
+  </section>
+
+  <!-- ENDE -->
+  <section id="ende" class="versteckt">
+    <h1>🏆 Frohe Weihnachten! 🏆</h1>
+    <div class="podest" id="podest"></div>
+    <div class="karte">
+      <table id="tabelle"></table>
+    </div>
+    <div style="text-align:center">
+      <button class="btn-rot" onclick="location.reload()">🔄 Neues Spiel</button>
+    </div>
+  </section>
+</div>
+
+<script>
+// ===================== FRAGEN =====================
+// r = Index der richtigen Antwort (0=A,1=B,2=C,3=D); r kann auch ein Array sein (mehrere richtig)
+const FRAGEN = [
+// ---------- GESCHICHTE ----------
+{t:"gesch",th:"Napoleonische Kriege",q:"Welche Aussage zu den Napoleonischen Kriegen trifft zu?",a:[
+"Der deutsche Nationalstaat war ein Ergebnis der Napoleonischen Kriege.",
+"Die Kriege zwischen 1792 und 1815 wurden von den Nachbarn Frankreichs als Befreiung begriffen.",
+"Napoleon und Preußen entwickelten die Idee eines deutschen Nationalstaates.",
+"Der Kampf gegen Napoleon stimulierte die Entwicklung der deutschen Nationalbewegung."],r:3,
+e:"Die „Befreiungskriege“ 1813–15 befeuerten das deutsche Nationalbewusstsein – einen Nationalstaat gab es aber erst 1871."},
+{t:"gesch",th:"Wiener Kongress",q:"Welche Aussage zum Wiener Kongress trifft zu?",a:[
+"Er begründete ein stabiles Gleichgewicht der kontinentaleuropäischen Mächte ohne Beteiligung Großbritanniens.",
+"Alle Teilnehmer einigten sich auf die antirevolutionäre Heilige Allianz.",
+"Der Wiener Kongress bahnte den Weg zum Deutschen Bund.",
+"Die Ordnung basierte im Kern auf einer anti-deutschen Koalition zwischen Großbritannien und Russland."],r:2,
+e:"Die Deutsche Bundesakte von 1815 war Teil der Wiener Kongressakte. Großbritannien war zentral beteiligt, trat der Heiligen Allianz aber nicht bei."},
+{t:"gesch",th:"Deutscher Bund nach 1815",q:"Was war der Deutsche Bund?",a:[
+"Ein Bundesstaat, der weitgehend dem Territorium von 1871 entsprach.",
+"Preußen war von Anfang an Führungsmacht und dominierte Süddeutschland und Habsburg.",
+"Ein Staatenbund, in dem die prinzipielle Souveränität seiner Mitglieder galt.",
+"Durch den Zollverein konnte Habsburg zunehmend Einfluss ausüben."],r:2,
+e:"Staatenbund = souveräne Staaten. Den Vorsitz hatte Österreich; den Zollverein dominierte Preußen – ohne Österreich."},
+{t:"gesch",th:"Revolutionen 1848/49",q:"Welche Aussage zur Revolution 1848/49 trifft zu?",a:[
+"Im März 1848 entstand ein demokratischer Nationalstaat mit Zentralparlament in Frankfurt.",
+"Die Herausforderung bestand in der Doppelaufgabe, einen freiheitlichen Staat zu schaffen und seine Grenzen als Nationalstaat zu definieren.",
+"Die großdeutsche Lösung setzte sich durch, nachdem die Nachbarn sie akzeptiert hatten.",
+"Interventionen Großbritanniens und Russlands erklären das Scheitern aller Revolutionen."],r:1,
+e:"„Einheit und Freiheit“ gleichzeitig – genau diese Doppelaufgabe überforderte die Paulskirche."},
+{t:"gesch",th:"Bismarck",q:"Welche Aussage zu Bismarck trifft zu?",a:[
+"Er folgerte, dass ein Nationalstaat nur gegen Russland durchzusetzen sei.",
+"Der Konflikt zwischen Preußen und Österreich im Deutschen Bund war grundlegend für Bismarcks politische Entwicklung.",
+"Bismarck war 1866 in ganz Deutschland unumstritten.",
+"Bismarck setzte allein auf militärische Stärke."],r:1,
+e:"Als Bundestagsgesandter in Frankfurt (1851–59) erlebte Bismarck den preußisch-österreichischen Dualismus aus nächster Nähe."},
+{t:"gesch",th:"Kaiserreich 1871",q:"Was war das Deutsche Kaiserreich von 1871?",a:[
+"Ein Staatenbund mit parlamentarischer Monarchie.",
+"Ein föderaler Bundesstaat, in dem alle Männer über 21 Jahren den Reichstag wählen durften.",
+"Eine zentralstaatlich von Berlin aus organisierte konstitutionelle Monarchie.",
+"Die Umsetzung der großdeutschen Lösung von 1848."],r:1,
+e:"Bundesstaat mit allgemeinem, gleichem Männerwahlrecht ab 25 J. … Moment: Laut Verfassung ab 25! Das Diplomatentest-Original nennt 21 – die anderen Optionen sind aber eindeutig falsch (kleindeutsch, föderal, nicht parlamentarisch)."},
+{t:"gesch",th:"Das Auswärtige Amt",q:"Welche Aussage zum Auswärtigen Amt trifft zu?",a:[
+"Es entsprach bereits seit 1810 dem preußischen Außenministerium.",
+"Im Kaiserreich war es ein Reichsamt, das von einem Staatssekretär geleitet wurde.",
+"Es sollte seit 1867 Außenministerium heißen.",
+"Es wurde nach 1871 von Diplomaten und Militärs geleitet."],r:1,
+e:"Im Kaiserreich gab es keine Reichsminister – nur den Reichskanzler und Staatssekretäre an der Spitze der Reichsämter."},
+{t:"gesch",th:"Kaiserreich international",q:"Welche Aussage zur Außenpolitik des Kaiserreichs trifft zu?",a:[
+"Es setzte von Anfang an auf Eskalation gegenüber Frankreich und Russland.",
+"Es setzte seit 1878 auf territoriale Expansion in Osteuropa.",
+"Es betrieb seit 1890 eine defensive Politik eines friedlichen Handelsstaates.",
+"Es betrieb seit den 1890ern als „imperialisierender Nationalstaat“ Weltpolitik, die seine Handlungsspielräume einschränkte."],r:3,
+e:"Wilhelminische „Weltpolitik“ und Flottenbau führten in die Isolation („Einkreisung“)."},
+{t:"gesch",th:"Kolonialpolitik",q:"Welche Aussage zur deutschen Kolonialpolitik trifft zu?",a:[
+"Sie war ökonomisch motiviert und bis 1900 ein wirtschaftlicher Erfolg.",
+"Weil sie auf formale Territorialherrschaft verzichtete, konnte Bismarck als „ehrlicher Makler“ auftreten.",
+"Sie versöhnte die Arbeiterbewegung mit dem Nationalstaat.",
+"Bismarck fürchtete, dass Kolonialpolitik zu mehr internationalen Spannungen führen werde."],r:3,
+e:"Bismarck war lange skeptisch – „Meine Karte von Afrika liegt in Europa.“ Die Kolonien waren ein Verlustgeschäft."},
+{t:"gesch",th:"Ausbruch des Ersten Weltkriegs",q:"Welche Aussage zum Kriegsausbruch 1914 trifft zu?",a:[
+"Der Krieg war bereits 1871 absehbar.",
+"Großbritannien trug die Hauptschuld wegen seiner Flottenrüstung.",
+"Hauptgrund war die französisch-russische Einkreisung, gegen die sich Berlin wehren musste.",
+"Die Julikrise zeigte den Misserfolg der Abschreckung zwischen Triple Entente und Dreibund."],r:3,
+e:"Die Bündnisse sollten abschrecken – stattdessen eskalierte die Krise nach dem Attentat von Sarajevo."},
+{t:"gesch",th:"Der Erste Weltkrieg",q:"Welche Aussage zum Ersten Weltkrieg trifft zu?",a:[
+"Er bedeutete das Ende aller Imperien und Kolonialreiche bis 1918.",
+"Mit Brest-Litowsk setzten sich die Bolschewiki endgültig durch.",
+"Auf das Prinzip „nationaler Selbstbestimmung“ (Lenin/Wilson) beriefen sich auch Menschen im Nahen Osten, in Asien und Afrika.",
+"Deutschland verlor nicht militärisch, sondern wegen der Novemberrevolution."],r:2,
+e:"Der „Wilsonian Moment“ (1919) – D ist die Dolchstoßlegende!"},
+{t:"gesch",th:"Pariser Vorortverträge",q:"Welche Aussage zu den Pariser Vorortverträgen trifft zu?",a:[
+"Versailles stabilisierte langfristig die Weimarer Republik.",
+"Durch Ratifizierung wurden die USA zum entscheidenden Akteur.",
+"Die Völkerbundakte enthielt auch das Prinzip rassischer Nichtdiskriminierung.",
+"Der Ausschluss der „Verliererstaaten“ aus dem Völkerbund belastete die Glaubwürdigkeit der Friedensordnung."],r:3,
+e:"Der US-Senat ratifizierte Versailles nie; Japans Antrag auf eine Gleichheitsklausel wurde abgelehnt."},
+{t:"gesch",th:"Außenpolitik Weimar",q:"Welche Aussage zur Weimarer Außenpolitik trifft zu?",a:[
+"Rapallo nahm den Hitler-Stalin-Pakt vorweg.",
+"Locarno garantierte die Grenzen in West- und Osteuropa.",
+"Stresemann setzte auf allmähliche Integration in ein System kollektiver Sicherheit, um friedlich Grenzen im Osten zu revidieren.",
+"Die deutsch-österreichische Zollunion beruhigte die Lage."],r:2,
+e:"Locarno 1925 garantierte nur die Westgrenzen – die Ostgrenzen blieben bewusst offen."},
+{t:"gesch",th:"Reparationen",q:"Welche Aussage zu den Reparationen trifft zu?",a:[
+"Mit der Konferenz von Lausanne 1932 wurde die Reparationsfrage gelöst.",
+"Die Reparationen erzwangen die Rückkehr zum Goldstandard.",
+"Der Dawes-Plan beendete die Reparationen.",
+"Durch den Young-Plan gewährten die USA großzügige Kredite."],r:0,
+e:"Lausanne 1932: faktisches Ende der Reparationen. Dawes (1924) regelte die Zahlungen neu, Young (1929) legte die Gesamtsumme fest."},
+{t:"gesch",th:"Anfang der 1930er Jahre",q:"Welche Aussage zu den internationalen Beziehungen ab 1931 trifft zu?",a:[
+"Die japanische Aggression gegen die Mandschurei stärkte den Völkerbund.",
+"Japans Austritt begründete die Achse Rom-Berlin-Tokio.",
+"Hitler setzte 1933 im Auswärtigen Amt zunächst auf personelle Kontinuität, um das Ausland zu beruhigen.",
+"Hitlers Politik bewies, dass er einen maritimen Krieg gegen das Empire plante."],r:2,
+e:"Außenminister von Neurath blieb bis 1938 im Amt – erst dann kam Ribbentrop."},
+{t:"gesch",th:"Vorgeschichte Zweiter Weltkrieg",q:"Welche Aussage trifft zu?",a:[
+"In München 1938 stärkte die Sowjetunion ihre Rolle als Vermittler.",
+"Mit „Anschluss“, Sudetenkrise und Zerschlagung der Tschechoslowakei ging die deutsche Außenpolitik zur offenen Aggression über.",
+"Großbritannien und Frankreich garantierten trotz Appeasement alle neuen Staaten Osteuropas.",
+"Der Angriff auf Polen wurde durch westliche Zurückhaltung provoziert."],r:1,
+e:"Die Sowjetunion war in München gar nicht eingeladen."},
+{t:"gesch",th:"Ende des Zweiten Weltkriegs",q:"Wie endete der Zweite Weltkrieg in Europa?",a:[
+"Mit einem Friedensvertrag auf der Konferenz von Jalta.",
+"Mit einem Friedensvertrag auf der Konferenz von Potsdam.",
+"Mit der „bedingungslosen Kapitulation“ Deutschlands im Mai 1945.",
+"Offiziell mit der Stalin-Note 1952."],r:2,
+e:"8./9. Mai 1945. Einen Friedensvertrag gab es nie – die Funktion übernahm 1990 der Zwei-plus-Vier-Vertrag."},
+{t:"gesch",th:"Frühe Bundesrepublik",q:"Welche Aussage zur frühen Außenpolitik der BRD trifft zu?",a:[
+"Adenauer erreichte 1949 die uneingeschränkte Souveränität.",
+"Der Kalte Krieg führte zu einer starken Polarisierung außenpolitischer Fragen in der westdeutschen Innenpolitik.",
+"Mit der Note von 1952 erkannte Stalin die Souveränität der BRD an.",
+"Im Godesberger Programm bekannte sich die SPD zur Anerkennung der DDR."],r:1,
+e:"Westbindung vs. Wiedervereinigung, Wiederbewaffnung – heftigster Streit zwischen Adenauer und SPD."},
+{t:"gesch",th:"Hallstein-Doktrin",q:"Worauf basierte die Hallstein-Doktrin?",a:[
+"Mit ihr begann die „Neue Ostpolitik“.",
+"Auf dem völkerrechtlichen Alleinvertretungsanspruch der Bundesrepublik.",
+"Sie ebnete den Weg zu Adenauers Moskau-Besuch 1955.",
+"Sie war eine Reaktion auf die Ulbricht-Doktrin."],r:1,
+e:"Ab 1955: Wer die DDR anerkennt, mit dem bricht Bonn die Beziehungen ab (z. B. Jugoslawien 1957)."},
+{t:"gesch",th:"Dekolonisierung",q:"Welche Aussage zur Dekolonisierung trifft zu?",a:[
+"GB und FR erreichten durch Völkerbundmandate nach 1945 ihre maximale Ausdehnung.",
+"Die französische Dekolonisierung war blutiger, weil die Briten die „pax Britannica“ umsetzten, wie Indien zeigte.",
+"Bis Suez-Krise und Algerienkrieg hielt die Vierte Republik am Kolonialreich fest, um den Weltmachtstatus zu unterstreichen.",
+"Die frühe Aufgabe der Kolonien sicherte Spanien und Portugal die EG-Aufnahme."],r:2,
+e:"Die Teilung Indiens 1947 war alles andere als friedlich; Portugal hielt bis 1974/75 an seinen Kolonien fest."},
+{t:"gesch",th:"Europäische Integration",q:"Welche Aussage zur europäischen Integration trifft zu?",a:[
+"Die Römischen Verträge nahmen die Gründung der NATO vorweg.",
+"Der Schuman-Plan (Mai 1950) zur Zusammenlegung von Kohle und Stahl war ein entscheidender Schritt.",
+"Frankreich instrumentalisierte die EVG gegen die USA.",
+"Die EU wurde durch die 1960er/70er zum demokratisch legitimierten Bundesstaat."],r:1,
+e:"Schuman-Plan → EGKS 1951. NATO: 1949, Römische Verträge: 1957."},
+{t:"gesch",th:"Kalter Krieg",q:"Welche Aussage zum Kalten Krieg trifft zu?",a:[
+"Er machte die Welt durch Abschreckung friedlich.",
+"Außerhalb Europas eskalierte er immer wieder in Stellvertreterkriege, etwa in Korea, Vietnam und Afghanistan.",
+"Der KSZE-Prozess bedeutete faktisch das Ende des Kalten Krieges.",
+"Alle Staaten mussten sich einem von zwei UN-Lagern anschließen."],r:1,
+e:"„Kalt“ war der Krieg nur in Europa. Und es gab die Bewegung der Blockfreien."},
+{t:"gesch",th:"Neue Ostpolitik",q:"Welche Aussage zur „Neuen Ostpolitik“ trifft zu?",a:[
+"Im Deutschlandvertrag erkannte Ost-Berlin die Oder-Neiße-Grenze an.",
+"Sie bezeichnet das Tauwetter nach Stalins Tod 1953.",
+"Willy Brandt betrieb eine Politik der kleinen Schritte gegenüber den Ostblockstaaten.",
+"Die Gaullisten setzten sich gegen die Atlantiker durch."],r:2,
+e:"„Wandel durch Annäherung“ (Egon Bahr) – Moskauer und Warschauer Vertrag 1970, Grundlagenvertrag 1972."},
+{t:"gesch",th:"KSZE",q:"Welche Aussage zur KSZE trifft zu?",a:[
+"Die KSZE war die direkte Folge der Kuba-Krise.",
+"Die Schlussakte war Voraussetzung für deutsch-deutsche Botschaften.",
+"Die KSZE drängte auf wirtschaftliche Integration in Ost und West.",
+"Auf die Menschenrechtsanliegen im „Korb 3“ beriefen sich viele Oppositionsbewegungen im Osten."],r:3,
+e:"Helsinki 1975 – z. B. die Charta 77 in der Tschechoslowakei. BRD und DDR tauschten übrigens nur „Ständige Vertretungen“ aus."},
+{t:"gesch",th:"Umbruch 1989/91",q:"Welche Aussage zum Umbruch 1989/91 trifft zu?",a:[
+"Der Zwei-plus-Vier-Vertrag definierte die Grenzen der NATO in Osteuropa.",
+"Am 3. Oktober 1990 entstand die BRD als Zusammenschluss zweier unabhängiger Staaten.",
+"Die Grenzen der Bundesrepublik wurden 1990 als endgültig definiert.",
+"Bis heute gelten Reservatrechte der Siegermächte."],r:2,
+e:"Die DDR trat nach Art. 23 GG der Bundesrepublik bei – es war kein Zusammenschluss zu einem neuen Staat."},
+// ---------- POLITIK & WIRTSCHAFT ----------
+{t:"vwl",th:"Mindestlohn",q:"Wie hoch war der gesetzliche Mindestlohn bei seiner Einführung (2015)?",a:["7,50 €","8,00 €","8,50 €","9,00 €"],r:2,
+e:"8,50 € ab 1.1.2015. Seit 2026 liegt er bei 13,90 €."},
+{t:"vwl",th:"Steuern",q:"Welche Steuer brachte 2022 die höchsten Einnahmen?",a:["Einkommensteuer","Umsatzsteuer","Gewerbesteuer","Grunderwerbsteuer"],r:1,
+e:"Die Umsatzsteuer ist die größte einzelne Steuer (ca. 285 Mrd. €). Achtung: Lohn- und Einkommensteuer zusammen wären knapp höher – darüber lässt sich streiten!"},
+{t:"vwl",th:"Leistungsbilanz",q:"Leistungsbilanzsaldo Deutschlands 2022 relativ zum BIP: ungefähr …",a:["+2 %","−3 %","+7 %","+4 %"],r:3,
+e:"Ca. +4 % – wegen der teuren Energieimporte deutlich weniger als in den Vorjahren (ca. 7 %)."},
+{t:"vwl",th:"Gemeindesteuern",q:"Welche Steuer zählt zu den Gemeindesteuern?",a:["Grundsteuer","Umsatzsteuer","Einkommensteuer","Kapitalertragsteuer"],r:0,
+e:"Grund- und Gewerbesteuer stehen den Kommunen zu; die anderen sind Gemeinschaftsteuern."},
+{t:"vwl",th:"Marktformen",q:"Was ist ein Monopson?",a:["Marktform mit mehreren Nachfragern","Ein Nachfrager steht vielen Anbietern gegenüber","Ein Anbieter steht vielen Nachfragern gegenüber","Marktform mit mehreren Anbietern"],r:1,
+e:"Nachfragemonopol – z. B. ein einziger großer Arbeitgeber in einer Region."},
+{t:"vwl",th:"Handelspartner",q:"Wichtigster Handelspartner nach Importen 2022 (unter diesen Optionen)?",a:["Frankreich","Spanien","USA","Italien"],r:2,
+e:"Unter diesen Optionen die USA. Insgesamt kamen die meisten Importe aber aus China!"},
+{t:"vwl",th:"Umsatzsteuer",q:"Wer bestimmt über die Höhe der Umsatzsteuer?",a:["Der Bundestag","Der Bundesrat","Bundestag und Bundesrat","Das Finanzministerium"],r:2,
+e:"Zustimmungsgesetz – die Länder bekommen einen Anteil (Art. 105, 106 GG)."},
+{t:"vwl",th:"Fusionskontrolle",q:"Wer genehmigt Fusionen mit national begrenzten Auswirkungen?",a:["Monopolkommission","Bundeskanzleramt","Bundeskartellamt","Europäische Wettbewerbsbehörde"],r:2,
+e:"Die Monopolkommission berät nur. Bei EU-weiten Fällen entscheidet die EU-Kommission."},
+{t:"vwl",th:"Leistungsbilanz",q:"Ein Leistungsbilanzüberschuss des Inlands …",a:["… bedeutet höheres Wachstum im Inland als im Ausland.","… bedeutet, dass das Inland mehr exportiert als importiert.","… erhöht die Verschuldung des Auslands gegenüber dem Inland.","… erhöht die Verschuldung des Inlands gegenüber dem Ausland."],r:2,
+e:"Dem Überschuss steht ein Kapitalexport gegenüber, also Forderungen ans Ausland. B beschreibt nur die Handelsbilanz."},
+{t:"vwl",th:"Euro",q:"Wie viele Länder haben ihre Währung bisher durch den Euro ersetzt (Stand Test 2023)?",a:["18","19","20","21"],r:2,
+e:"20 mit Kroatien (2023). Seit dem 1.1.2026 ist Bulgarien das 21. Euro-Land – heute wäre also D richtig!"},
+{t:"vwl",th:"BIP",q:"Was beschreibt das Bruttoinlandsprodukt?",a:["Summe aus Exporten und Importen","Wert der inländischen Produktion aller Güter und Dienstleistungen","Gesamte Wertschöpfung plus Abschreibungen","Einkommen aller Staatsangehörigen"],r:1,
+e:"Inlandskonzept! D wäre eher das Bruttonationaleinkommen (Inländerkonzept)."},
+{t:"vwl",th:"Rente",q:"Wie ist die gesetzliche Rentenversicherung organisiert?",a:["Beiträge sind freiwillig","Kapitaldeckungssystem","Umlagesystem","Mischung aus beidem"],r:2,
+e:"Generationenvertrag: Die heutigen Beiträge finanzieren die heutigen Renten."},
+{t:"vwl",th:"Dual-use",q:"Was ist ein Dual-use-Gut?",a:["Einsetzbar in Industrie und Dienstleistung","Einsetzbar im In- und Ausland","Recycelbar","Einsetzbar für zivile und militärische Zwecke"],r:3,
+e:"Z. B. Drohnen oder Chemikalien – Export ist genehmigungspflichtig."},
+{t:"vwl",th:"Staatsschulden",q:"Staatsschuldenquote Deutschlands 2022?",a:["ca. 65 %","ca. 75 %","ca. 85 %","ca. 95 %"],r:0,
+e:"Ca. 66 % – die Maastricht-Grenze liegt bei 60 %."},
+{t:"vwl",th:"Wechselkurse",q:"Die ausländische Währung wertet gegenüber der inländischen ab. Aus inländischer Sicht gilt:",a:["Der Wechselkurs in Basisnotierung bleibt konstant.","Der Wechselkurs in Mengennotierung steigt.","Der Wechselkurs in Preisnotierung sinkt.","Der Wechselkurs in Mengennotierung sinkt."],r:[1,2],
+e:"Fangfrage: B UND C stimmen! Preisnotierung (€ pro $) sinkt, Mengennotierung ($ pro €) steigt. Beides zählt."},
+{t:"vwl",th:"Monopol",q:"Relativ zu einem Monopolmarkt …",a:["… setzt ein Unternehmen im Wettbewerb höhere Preise.","… verknappt ein Monopolist die Menge.","… ändert sich die Menge im Wettbewerb nicht.","… steigt die angebotene Menge auf einem Wettbewerbsmarkt."],r:3,
+e:"Wettbewerb: mehr Menge, niedrigerer Preis. (B beschreibt dasselbe aus Monopolsicht – sprachlich schief formuliert.)"},
+{t:"vwl",th:"Schuldenbremse",q:"Welche Aussage zur Schuldenbremse ist korrekt?",a:["Sie gilt nur für den Bund.","Sie gilt für Bund und Länder.","Sie gilt nur für die Länder.","Sie wird jährlich vom Bundestag festgelegt."],r:1,
+e:"Art. 109/115 GG: Bund max. 0,35 % des BIP strukturell, Länder 0 % (seit 2025 mit einem kleinen Spielraum von 0,35 %)."},
+{t:"vwl",th:"Arbeitsmarkt",q:"Wie viele Erwerbstätige mit Arbeitsort in Deutschland gab es 2022 ungefähr?",a:["ca. 38 Mio.","ca. 42 Mio.","ca. 46 Mio.","ca. 50 Mio."],r:2,
+e:"Ca. 45,6 Mio. – damals ein Rekord."},
+{t:"vwl",th:"Arbeitslosenquote",q:"Wie berechnet die Bundesagentur für Arbeit die Arbeitslosenquote?",a:["Arbeitslose / Erwerbstätige","Arbeitslose / Arbeitssuchende","Arbeitslose / Bevölkerung","Arbeitslose / (Erwerbstätige + Arbeitslose)"],r:3,
+e:"Bezugsgröße sind alle zivilen Erwerbspersonen."},
+{t:"vwl",th:"IWF",q:"Welche Aufgabe hat der Internationale Währungsfonds?",a:["Finanzierung von Leistungsbilanzungleichgewichten","Überwachung des internationalen Wettbewerbs","Überwachung von Devisenmärkten","Unterstützung seiner Mitglieder in Währungs- und Finanzkrisen"],r:3,
+e:"Z. B. Kredite an Griechenland, Argentinien oder die Ukraine – meist mit Auflagen."},
+{t:"vwl",th:"BIZ",q:"Welche Aufgabe übernimmt die Bank für Internationalen Zahlungsausgleich?",a:["Auslandsüberweisungen für Privathaushalte","Verwaltung der Währungsreserven der Zentralbanken ihrer Mitglieder","Abwicklung aller Zahlungen internationaler Firmen","Geschäftsbank für Multis"],r:1,
+e:"Die BIZ in Basel ist die „Bank der Zentralbanken“."},
+{t:"vwl",th:"Trilemma",q:"Welche drei Ziele bilden das Trilemma des Wechselkursregimes?",a:["Hohe Beschäftigung, niedrige Inflation, flexibler Wechselkurs","Hohes Wachstum, freier Kapitalverkehr, flexibler Wechselkurs","Flexibler Wechselkurs, freier Kapitalverkehr, niedrige Inflation","Flexibler Wechselkurs, freier Kapitalverkehr, autonome Geldpolitik"],r:3,
+e:"Das Mundell-Fleming-Trilemma. Klassisch heißt es eigentlich „fester Wechselkurs“ – aber D ist die gemeinte Antwort."},
+{t:"vwl",th:"Binnenmarkt",q:"Wann wurde der Europäische Binnenmarkt eingeführt?",a:["1. Januar 1990","1. Januar 1993","1. Juli 1998","1. Januar 2001"],r:1,
+e:"Vier Grundfreiheiten: Waren, Personen, Dienstleistungen, Kapital."},
+{t:"vwl",th:"Arbeitsangebot",q:"Was versteht man unter „Arbeitsangebot“?",a:[
+"Die Anzahl der Arbeitsplätze, die Unternehmen anbieten.",
+"Die Zahl der Personen, die beschäftigt sind.",
+"Die Zahl der Personen, die aktuell einen Arbeitsplatz suchen.",
+"Die Beschäftigten plus die Personen, die einen Arbeitsplatz suchen."],r:3,
+e:"Das Arbeitsangebot kommt von den Haushalten, also den Erwerbspersonen. Die Unternehmen fragen Arbeit nach. A ist deshalb die klassische Verwechslung."},
+{t:"vwl",th:"EU-Handelspolitik",q:"Welche Aussage ist korrekt?",a:[
+"Die EU ist eine Zollunion.",
+"Die EU ist eine Freihandelszone.",
+"Jedes Land in der EU verfolgt seine eigene Handelspolitik.",
+"Die Kommission hat für jedes Land individuelle Zölle festgelegt."],r:0,
+e:"Zollunion heißt: keine Binnenzölle und ein gemeinsamer Außenzoll. Die Handelspolitik ist ausschließliche Zuständigkeit der EU (Art. 3 AEUV)."}
+];
+
+// ===================== SPIELLOGIK =====================
+let teams = [], fragen = [], idx = 0, zeitLimit = 0, timerId = null, restZeit = 0, aufgeloest = false, pausiert = false, ergebnisse = [];
+const $ = id => document.getElementById(id);
+const BUCHST = ["A","B","C","D"];
+const THEMA = {gesch:"📜 Geschichte", vwl:"💶 Politik & Wirtschaft"};
+
+function mische(arr){
+  for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+  return arr;
+}
+
+function spielStarten(){
+  const namen = $("teamEingabe").value.split("\n").map(s=>s.trim()).filter(Boolean);
+  if(namen.length < 1){alert("Bitte mindestens ein Team eintragen.");return;}
+  teams = namen.slice(0,8).map(n=>({name:n, punkte:0, richtig:false}));
+  const runde = $("runde").value;
+  let pool = FRAGEN.filter(f => runde==="beide" || f.t===runde);
+  if($("mischen").checked) mische(pool);
+  fragen = pool.slice(0, Math.min(parseInt($("anzahl").value), pool.length));
+  zeitLimit = parseInt($("zeit").value);
+  idx = 0; ergebnisse = [];
+  $("start").classList.add("versteckt");
+  $("spiel").classList.remove("versteckt");
+  geheZu(0);
+}
+
+function istGlocke(){ return (idx+1) % 5 === 0; }
+
+function zeigeFrage(){
+  aufgeloest = false;
+  const f = fragen[idx];
+  $("fragenZaehler").textContent = `Frage ${idx+1} / ${fragen.length}`;
+  $("balken").style.width = (idx / fragen.length * 100) + "%";
+  $("glocke").classList.toggle("versteckt", !istGlocke());
+  $("glocke").classList.toggle("gold", istGlocke());
+  $("frageThema").textContent = THEMA[f.t] + " · " + f.th;
+  $("frageText").textContent = f.q;
+  $("antworten").innerHTML = f.a.map((txt,i)=>
+    `<div class="antwort" id="ant${i}"><b>${BUCHST[i]}</b><span>${txt}</span></div>`).join("");
+  $("erklaerung").classList.add("versteckt");
+  $("vorAufloesung").classList.remove("versteckt");
+  $("nachAufloesung").classList.add("versteckt");
+  teams.forEach(t=>t.richtig=false);
+  zeichnePunkte();
+  starteTimer();
+}
+
+function starteTimer(){
+  clearInterval(timerId);
+  pausiert = false;
+  $("navPause").textContent = "⏸ Pause";
+  $("navPause").disabled = !zeitLimit;
+  const el = $("timer");
+  el.classList.remove("knapp");
+  if(!zeitLimit){ el.textContent=""; return; }
+  restZeit = zeitLimit;
+  el.textContent = "⏱ " + restZeit;
+  laufen();
+}
+
+function laufen(){
+  const el = $("timer");
+  clearInterval(timerId);
+  timerId = setInterval(()=>{
+    restZeit--;
+    el.textContent = "⏱ " + Math.max(restZeit,0);
+    if(restZeit <= 10) el.classList.add("knapp");
+    if(restZeit <= 0){ clearInterval(timerId); el.textContent = "⏰ Zeit!"; piep(); }
+  },1000);
+}
+
+function togglePause(){
+  if(!zeitLimit || aufgeloest || restZeit <= 0) return;
+  pausiert = !pausiert;
+  if(pausiert){
+    clearInterval(timerId);
+    $("timer").textContent = "⏸ " + restZeit;
+    $("navPause").textContent = "▶ Fortsetzen";
+  } else {
+    laufen();
+    $("navPause").textContent = "⏸ Pause";
+  }
+}
+
+function punkteNeu(){
+  teams.forEach(t=>t.punkte=0);
+  ergebnisse.forEach((liste,i)=>{
+    if(!liste) return;
+    const p = ((i+1) % 5 === 0) ? 2 : 1;
+    liste.forEach(ti=> teams[ti].punkte += p);
+  });
+}
+
+function weiter(){
+  ergebnisse[idx] = teams.map((t,i)=> t.richtig ? i : -1).filter(i=>i>=0);
+  punkteNeu();
+  geheZu(idx+1);
+}
+
+function navVor(){
+  if(aufgeloest) weiter();      // gewertet -> speichern und weiter
+  else geheZu(idx+1);           // nicht aufgelöst -> überspringen
+}
+
+function geheZu(n){
+  if(n < 0) return;
+  if(n >= fragen.length){ ende(); return; }
+  idx = n;
+  zeigeFrage();
+  if(ergebnisse[idx]){           // schon gewertet -> Auflösung + Auswahl wiederherstellen
+    aufloesen();
+    ergebnisse[idx].forEach(i=>toggleTeam(i));
+  }
+  navAktualisieren();
+}
+
+function navAktualisieren(){
+  $("navAuswahl").innerHTML = fragen.map((f,i)=>
+    `<option value="${i}" ${i===idx?"selected":""}>${ergebnisse[i]?"✓ ":""}${(i+1)%5===0?"🔔 ":""}Frage ${i+1} – ${f.th}</option>`).join("");
+  $("navZurueck").disabled = idx === 0;
+  $("navWeiter").textContent = idx === fragen.length-1 ? "Ergebnis 🏆" : "Weiter ▶";
+  zeichnePunkte();
+}
+
+function vollbild(){
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+  else document.exitFullscreen();
+}
+
+
+function aufloesen(){
+  if(aufgeloest) return;
+  aufgeloest = true;
+  clearInterval(timerId);
+  $("timer").classList.remove("knapp");
+  const f = fragen[idx];
+  const richtige = Array.isArray(f.r) ? f.r : [f.r];
+  f.a.forEach((_,i)=> $("ant"+i).classList.add(richtige.includes(i) ? "richtig" : "falsch"));
+  $("erklaerung").innerHTML = "💡 <b>Richtig: " + richtige.map(i=>BUCHST[i]).join(" und ") + "</b><br>" + f.e;
+  $("erklaerung").classList.remove("versteckt");
+  $("vorAufloesung").classList.add("versteckt");
+  $("nachAufloesung").classList.remove("versteckt");
+  $("teamAuswahl").innerHTML = teams.map((t,i)=>
+    `<div class="team" id="tm${i}" onclick="toggleTeam(${i})">${t.name}</div>`).join("");
+}
+
+function toggleTeam(i){
+  teams[i].richtig = !teams[i].richtig;
+  $("tm"+i).classList.toggle("aktiv", teams[i].richtig);
+}
+
+function weiter(){
+  const p = istGlocke() ? 2 : 1;
+  teams.forEach(t=>{ if(t.richtig) t.punkte += p; });
+  idx++;
+  if(idx >= fragen.length) ende(); else zeigeFrage();
+}
+
+function zeichnePunkte(){
+  $("punktestand").innerHTML = teams.map(t=>
+    `<div class="punkt">${t.name}<span>${t.punkte}</span></div>`).join("");
+}
+
+function ende(){
+  clearInterval(timerId);
+  $("spiel").classList.add("versteckt");
+  $("ende").classList.remove("versteckt");
+  const sortiert = [...teams].sort((a,b)=>b.punkte-a.punkte);
+  const medaillen = ["🥇","🥈","🥉"];
+  const hoehen = [220,170,130];
+  const reihenfolge = [1,0,2].filter(i=>sortiert[i]);
+  $("podest").innerHTML = reihenfolge.map(i=>
+    `<div class="stufe" style="height:${hoehen[i]}px;background:${i===0?'#b3202a':'#1f6b3a'}">
+       <div style="font-size:2.4rem">${medaillen[i]}</div>
+       <div class="n">${sortiert[i].name}</div>
+       <div class="p">${sortiert[i].punkte}</div></div>`).join("");
+  $("tabelle").innerHTML = "<tr><th>Platz</th><th>Team</th><th>Punkte</th></tr>" +
+    sortiert.map((t,i)=>`<tr><td>${i+1}.</td><td>${t.name}</td><td>${t.punkte}</td></tr>`).join("");
+  konfetti();
+}
+
+// ===================== EFFEKTE =====================
+function piep(){
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.25,0.5].forEach(d=>{
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.2, ctx.currentTime+d);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+d+0.2);
+      o.start(ctx.currentTime+d); o.stop(ctx.currentTime+d+0.2);
+    });
+  }catch(e){}
+}
+
+// Schneefall
+const cv = $("schnee"), cx = cv.getContext("2d");
+let flocken = [], konfettiTeile = [];
+function groesse(){ cv.width = innerWidth; cv.height = innerHeight; }
+addEventListener("resize", groesse); groesse();
+for(let i=0;i<120;i++) flocken.push({x:Math.random()*innerWidth, y:Math.random()*innerHeight, r:Math.random()*3+1, v:Math.random()*1+0.4, w:Math.random()*Math.PI*2});
+
+function konfetti(){
+  const farben = ["#f2c14e","#b3202a","#1f6b3a","#ffffff","#7fe0a0"];
+  for(let i=0;i<250;i++) konfettiTeile.push({
+    x:innerWidth/2, y:innerHeight/3,
+    vx:(Math.random()-0.5)*16, vy:Math.random()*-14-4,
+    f:farben[i%farben.length], s:Math.random()*8+4, rot:Math.random()*6, leben:220});
+}
+
+function animiere(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  cx.fillStyle = "rgba(255,255,255,.85)";
+  flocken.forEach(f=>{
+    f.y += f.v; f.w += 0.01; f.x += Math.sin(f.w)*0.5;
+    if(f.y > cv.height){ f.y = -5; f.x = Math.random()*cv.width; }
+    cx.beginPath(); cx.arc(f.x,f.y,f.r,0,Math.PI*2); cx.fill();
+  });
+  konfettiTeile.forEach(k=>{
+    k.vy += 0.35; k.x += k.vx; k.y += k.vy; k.rot += 0.2; k.leben--;
+    cx.save(); cx.translate(k.x,k.y); cx.rotate(k.rot);
+    cx.fillStyle = k.f; cx.fillRect(-k.s/2,-k.s/4,k.s,k.s/2); cx.restore();
+  });
+  konfettiTeile = konfettiTeile.filter(k=>k.leben>0 && k.y<cv.height+20);
+  requestAnimationFrame(animiere);
+}
+animiere();
+
+// Tastatur: Leertaste = Auflösen, Enter = Weiter
+addEventListener("keydown", e=>{
+  if($("spiel").classList.contains("versteckt")) return;
+  if(e.target.tagName === "SELECT") return;
+  if(e.code==="Space"){ e.preventDefault(); aufloesen(); }
+  if(e.code==="Enter" && aufgeloest){ e.preventDefault(); weiter(); }
+  if(e.code==="ArrowRight"){ e.preventDefault(); navVor(); }
+  if(e.code==="ArrowLeft"){ e.preventDefault(); geheZu(idx-1); }
+  if(e.code==="KeyP") togglePause();
+  if(e.code==="KeyF") vollbild();
+});
+</script>
+</body>
+</html>
